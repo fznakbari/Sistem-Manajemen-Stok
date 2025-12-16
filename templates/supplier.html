@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block title %}Supplier{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h2 class="fw-bold"><i class="fas fa-truck"></i> Data Supplier</h2>
+            <p class="text-muted">Kelola informasi supplier bahan baku</p>
+        </div>
+        <div class="col-md-4 text-end">
+            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#tambahModal">
+                <i class="fas fa-plus"></i> Tambah Supplier
+            </button>
+        </div>
+    </div>
+
+    <!-- Cards Supplier -->
+    <div class="row">
+        {% for supplier in suppliers %}
+        <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card shadow h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <h5 class="card-title mb-0">
+                            <i class="fas fa-building text-primary"></i> {{ supplier.nama }}
+                        </h5>
+                    </div>
+                    
+                    <div class="mb-2">
+                        <i class="fas fa-phone text-success"></i>
+                        <strong>Kontak:</strong> {{ supplier.kontak }}
+                    </div>
+                    
+                    <div class="mb-2">
+                        <i class="fas fa-map-marker-alt text-danger"></i>
+                        <strong>Alamat:</strong><br>
+                        <small>{{ supplier.alamat }}</small>
+                    </div>
+                    
+                    {% if supplier.keterangan %}
+                    <div class="mb-2">
+                        <i class="fas fa-info-circle text-info"></i>
+                        <strong>Keterangan:</strong><br>
+                        <small>{{ supplier.keterangan }}</small>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="mt-3">
+                        <small class="text-muted">
+                            <i class="fas fa-clock"></i> 
+                            Ditambahkan: {{ supplier.created_at.strftime('%d/%m/%Y') }}
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="col-12">
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle"></i> Belum ada data supplier
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Modal Tambah Supplier -->
+<div class="modal fade" id="tambahModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-plus"></i> Tambah Supplier Baru</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="{{ url_for('tambah_supplier') }}">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Nama Supplier</label>
+                        <input type="text" class="form-control" name="nama" required 
+                               placeholder="Contoh: CV Batik Nusantara">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Kontak</label>
+                        <input type="text" class="form-control" name="kontak" required 
+                               placeholder="Contoh: 081234567890">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Alamat Lengkap</label>
+                        <textarea class="form-control" name="alamat" rows="3" required 
+                                  placeholder="Masukkan alamat lengkap supplier"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Keterangan</label>
+                        <textarea class="form-control" name="keterangan" rows="2" 
+                                  placeholder="Catatan tambahan (opsional)"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-primary">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

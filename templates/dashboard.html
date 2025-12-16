@@ -1,0 +1,235 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2 class="fw-bold"><i class="fas fa-home"></i> Dashboard</h2>
+            <p class="text-muted">Ringkasan operasional Peci Batik Jogokariyan</p>
+        </div>
+    </div>
+
+    <!-- Cards Statistik -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white shadow">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-uppercase mb-1">Total Stok</h6>
+                            <h2 class="mb-0">{{ total_stok }}</h2>
+                            <small>Unit bahan</small>
+                        </div>
+                        <i class="fas fa-warehouse fa-3x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card bg-success text-white shadow">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-uppercase mb-1">Barang Masuk</h6>
+                            <h2 class="mb-0">{{ barang_masuk_hari_ini }}</h2>
+                            <small>Hari ini</small>
+                        </div>
+                        <i class="fas fa-arrow-down fa-3x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card bg-warning text-white shadow">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-uppercase mb-1">Barang Keluar</h6>
+                            <h2 class="mb-0">{{ barang_keluar_hari_ini }}</h2>
+                            <small>Hari ini</small>
+                        </div>
+                        <i class="fas fa-arrow-up fa-3x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card bg-danger text-white shadow">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-uppercase mb-1">Stok Menipis</h6>
+                            <h2 class="mb-0">{{ stok_menipis }}</h2>
+                            <small>Item perlu diisi</small>
+                        </div>
+                        <i class="fas fa-exclamation-triangle fa-3x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Row Grafik dan Tabel -->
+    <div class="row">
+        <!-- Grafik Penjualan -->
+        <div class="col-md-8">
+            <div class="card shadow mb-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="fas fa-chart-line"></i> Pergerakan Stok (7 Hari Terakhir)</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="salesChart" height="80"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stok Rendah -->
+        <div class="col-md-4">
+            <div class="card shadow mb-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="fas fa-exclamation-circle"></i> Stok Rendah</h5>
+                </div>
+                <div class="card-body" style="max-height: 400px; overflow-y: auto;">
+                    {% if stok_rendah %}
+                        <div class="list-group list-group-flush">
+                            {% for item in stok_rendah %}
+                            <div class="list-group-item px-0">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="mb-1">{{ item.nama_bahan }}</h6>
+                                        <small class="text-muted">{{ item.kategori }}</small>
+                                    </div>
+                                    <div class="text-end">
+                                        <span class="badge bg-danger">{{ item.jumlah }} {{ item.satuan }}</span>
+                                        <br><small class="text-muted">Min: {{ item.batas_minimum }}</small>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="alert alert-success mb-0">
+                            <i class="fas fa-check-circle"></i> Semua stok aman
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="fas fa-bolt"></i> Aksi Cepat</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3 mb-3">
+                            <a href="{{ url_for('barang_masuk') }}" class="btn btn-outline-primary w-100">
+                                <i class="fas fa-plus-circle"></i> Tambah Barang Masuk
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <a href="{{ url_for('barang_keluar') }}" class="btn btn-outline-warning w-100">
+                                <i class="fas fa-minus-circle"></i> Tambah Barang Keluar
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <a href="{{ url_for('stok_bahan') }}" class="btn btn-outline-info w-100">
+                                <i class="fas fa-boxes"></i> Kelola Stok
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <a href="{{ url_for('laporan') }}" class="btn btn-outline-success w-100">
+                                <i class="fas fa-file-alt"></i> Lihat Laporan
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Simpan data pergerakan untuk JavaScript -->
+<script id="pergerakan-data" type="application/json">
+    {{ data_pergerakan | tojson | safe }}
+</script>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Ambil data pergerakan stok dari script tag
+    var pergerakanDataElement = document.getElementById('pergerakan-data');
+    var pergerakanData = JSON.parse(pergerakanDataElement.textContent);
+    
+    var ctx = document.getElementById('salesChart');
+    if (ctx && pergerakanData.length > 0) {
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: pergerakanData.map(function(d) { 
+                    var date = new Date(d.tanggal);
+                    return date.toLocaleDateString('id-ID', { day: '2-digit', month: 'short' });
+                }),
+                datasets: [
+                    {
+                        label: 'Barang Masuk',
+                        data: pergerakanData.map(function(d) { return d.total_masuk; }),
+                        backgroundColor: 'rgba(54, 162, 235, 0.6)',
+                        borderColor: 'rgba(54, 162, 235, 1)',
+                        borderWidth: 1
+                    },
+                    {
+                        label: 'Barang Keluar',
+                        data: pergerakanData.map(function(d) { return d.total_keluar; }),
+                        backgroundColor: 'rgba(255, 159, 64, 0.6)',
+                        borderColor: 'rgba(255, 159, 64, 1)',
+                        borderWidth: 1
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return value + ' unit';
+                            }
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        position: 'top'
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                var label = context.dataset.label || '';
+                                if (label) {
+                                    label += ': ';
+                                }
+                                label += context.parsed.y + ' unit';
+                                return label;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

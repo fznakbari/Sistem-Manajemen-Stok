@@ -1,0 +1,292 @@
+{% extends "base.html" %}
+
+{% block title %}Laporan & Forecast{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h2 class="fw-bold"><i class="fas fa-chart-line"></i> Laporan & Analisis Forecast Stok</h2>
+            <p class="text-muted">Forecast berdasarkan metode Least Square (Trend Linear)</p>
+        </div>
+        <div class="col-md-4 text-end">
+            <button class="btn btn-success" onclick="window.print()">
+                <i class="fas fa-print"></i> Cetak Laporan
+            </button>
+        </div>
+    </div>
+
+    <!-- Ringkasan Kategori -->
+    <div class="row mb-4">
+        {% for kategori in ringkasan_kategori %}
+        <div class="col-md-3">
+            <div class="card shadow">
+                <div class="card-body">
+                    <h6 class="text-muted text-uppercase mb-2">{{ kategori.kategori }}</h6>
+                    <h3 class="mb-1">{{ kategori.total_stok }}</h3>
+                    <div class="d-flex justify-content-between">
+                        <small class="text-muted">{{ kategori.jumlah_item }} Item</small>
+                        {% if kategori.item_rendah > 0 %}
+                            <small class="text-danger"><i class="fas fa-exclamation-triangle"></i> {{ kategori.item_rendah }} Rendah</small>
+                        {% else %}
+                            <small class="text-success"><i class="fas fa-check"></i> Aman</small>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Total Estimasi Biaya -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow bg-warning text-white">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h5 class="mb-1"><i class="fas fa-money-bill-wave"></i> Total Estimasi Biaya Pembelian</h5>
+                            <small>Berdasarkan prediksi kebutuhan (Metode Least Square)</small>
+                        </div>
+                        <div class="col-md-4 text-end">
+                            <h2 class="mb-0">Rp {{ "{:,.0f}".format(total_estimasi_biaya) }}</h2>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabel Forecast Detail -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-table"></i> Forecast Detail Per Bahan</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover table-bordered">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Nama Bahan</th>
+                                    <th>Kategori</th>
+                                    <th>Stok Tersedia</th>
+                                    <th>Status</th>
+                                    <th>Total Keluar</th>
+                                    <th>Periode Data</th>
+                                    <th>Penggunaan Rata-rata/Hari</th>
+                                    <th>Prediksi Kebutuhan</th>
+                                    <th>Perlu Beli</th>
+                                    <th>Harga Satuan</th>
+                                    <th>Estimasi Biaya</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in forecast_data %}
+                                <tr>
+                                    <td><strong>{{ item.nama_bahan }}</strong></td>
+                                    <td><span class="badge bg-secondary">{{ item.kategori }}</span></td>
+                                    <td>{{ item.stok_tersedia }} {{ item.satuan }}</td>
+                                    <td>
+                                        <span class="badge bg-{{ item.status }}">
+                                            {{ item.status_text }}
+                                        </span>
+                                    </td>
+                                    <td>{{ item.total_keluar }} {{ item.satuan }}</td>
+                                    <td>
+                                        {% if item.jumlah_hari_data > 0 %}
+                                            <span class="badge bg-info">{{ item.jumlah_hari_data }} hari</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">Tidak ada data</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <strong>{{ item.penggunaan_rata_rata }} {{ item.satuan }}/hari</strong>
+                                    </td>
+                                    <td>
+                                        <strong>{{ item.prediksi_kebutuhan }} {{ item.satuan }}</strong>
+                                        {% if item.jumlah_hari_data > 0 %}
+                                            <br><small class="text-muted">untuk 1 hari</small>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if item.kebutuhan_beli > 0 %}
+                                            <span class="badge bg-warning text-dark">{{ item.kebutuhan_beli }} {{ item.satuan }}</span>
+                                        {% else %}
+                                            <span class="badge bg-success">Stok Cukup</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>Rp {{ "{:,.0f}".format(item.harga_satuan) }}</td>
+                                    <td><strong>Rp {{ "{:,.0f}".format(item.estimasi_biaya) }}</strong></td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="11" class="text-center">Belum ada data stok bahan</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                            <tfoot class="table-light">
+                                <tr>
+                                    <td colspan="10" class="text-end"><strong>TOTAL ESTIMASI BIAYA:</strong></td>
+                                    <td><strong>Rp {{ "{:,.0f}".format(total_estimasi_biaya) }}</strong></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Grafik Pergerakan Stok -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="fas fa-chart-area"></i> Pergerakan Stok (7 Hari Terakhir)</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="pergerakanStokChart" height="80"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Riwayat Transaksi -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="fas fa-history"></i> Riwayat Transaksi (30 Hari Terakhir)</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>No</th>
+                                    <th>Tipe</th>
+                                    <th>Tanggal</th>
+                                    <th>Nama Bahan</th>
+                                    <th>Jumlah</th>
+                                    <th>Keterangan</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in riwayat %}
+                                <tr>
+                                    <td>{{ loop.index }}</td>
+                                    <td>
+                                        {% if item.tipe == 'Masuk' %}
+                                            <span class="badge bg-success">
+                                                <i class="fas fa-arrow-down"></i> {{ item.tipe }}
+                                            </span>
+                                        {% else %}
+                                            <span class="badge bg-warning">
+                                                <i class="fas fa-arrow-up"></i> {{ item.tipe }}
+                                            </span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ item.tanggal.strftime('%d/%m/%Y') }}</td>
+                                    <td>{{ item.nama_bahan }}</td>
+                                    <td><strong>{{ item.jumlah }} {{ item.satuan }}</strong></td>
+                                    <td>
+                                        {{ item.keterangan or '-' }}
+                                        {% if item.supplier %}
+                                            <br><small class="text-muted">{{ item.supplier }}</small>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="6" class="text-center">Belum ada riwayat transaksi</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Simpan data grafik untuk JavaScript -->
+<script id="grafik-data" type="application/json">
+    {{ grafik_pergerakan | tojson | safe }}
+</script>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var grafikDataElement = document.getElementById('grafik-data');
+    var grafikData = JSON.parse(grafikDataElement.textContent);
+    
+    var ctx = document.getElementById('pergerakanStokChart');
+    if (ctx && grafikData.length > 0) {
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: grafikData.map(function(d) { 
+                    var date = new Date(d.tanggal);
+                    return date.toLocaleDateString('id-ID', { day: '2-digit', month: 'short' });
+                }),
+                datasets: [
+                    {
+                        label: 'Barang Masuk',
+                        data: grafikData.map(function(d) { return d.total_masuk; }),
+                        borderColor: 'rgba(75, 192, 192, 1)',
+                        backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                        borderWidth: 2,
+                        fill: true,
+                        tension: 0.4
+                    },
+                    {
+                        label: 'Barang Keluar',
+                        data: grafikData.map(function(d) { return d.total_keluar; }),
+                        borderColor: 'rgba(255, 99, 132, 1)',
+                        backgroundColor: 'rgba(255, 99, 132, 0.2)',
+                        borderWidth: 2,
+                        fill: true,
+                        tension: 0.4
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return value + ' unit';
+                            }
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        position: 'top'
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                var label = context.dataset.label || '';
+                                if (label) {
+                                    label += ': ';
+                                }
+                                label += context.parsed.y + ' unit';
+                                return label;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

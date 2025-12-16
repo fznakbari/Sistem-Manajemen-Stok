@@ -1,0 +1,264 @@
+{% extends "base.html" %}
+
+{% block title %}Stok Bahan{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h2 class="fw-bold"><i class="fas fa-warehouse"></i> Manajemen Stok Bahan</h2>
+            <p class="text-muted">Kelola stok bahan mentah dan aksesori produksi</p>
+        </div>
+        <div class="col-md-4 text-end">
+            <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#tambahModal">
+                <i class="fas fa-plus"></i> Tambah Bahan
+            </button>
+        </div>
+    </div>
+
+    <!-- Tabel Stok Bahan -->
+    <div class="card shadow">
+        <div class="card-body">
+            <div class="mb-3">
+                <input type="text" id="tableSearch" class="form-control" placeholder="Cari bahan...">
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>No</th>
+                            <th>Nama Bahan</th>
+                            <th>Kategori</th>
+                            <th>Jumlah</th>
+                            <th>Satuan</th>
+                            <th>Batas Min</th>
+                            <th>Status</th>
+                            <th>Harga Terakhir</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in stok %}
+                        <tr>
+                            <td>{{ loop.index }}</td>
+                            <td><strong>{{ item.nama_bahan }}</strong></td>
+                            <td><span class="badge bg-secondary">{{ item.kategori }}</span></td>
+                            <td><strong>{{ item.jumlah }}</strong></td>
+                            <td>{{ item.satuan }}</td>
+                            <td>{{ item.batas_minimum }}</td>
+                            <td>
+                                {% if item.jumlah < item.batas_minimum %}
+                                    <span class="badge bg-danger">
+                                        <i class="fas fa-exclamation-triangle"></i> Rendah
+                                    </span>
+                                {% elif item.jumlah < item.batas_minimum * 2 %}
+                                    <span class="badge bg-warning">
+                                        <i class="fas fa-exclamation-circle"></i> Perhatian
+                                    </span>
+                                {% else %}
+                                    <span class="badge bg-success">
+                                        <i class="fas fa-check-circle"></i> Aman
+                                    </span>
+                                {% endif %}
+                            </td>
+                            <td>Rp {{ "{:,.0f}".format(item.harga_terakhir) }}</td>
+                            <td>
+                                <!-- tombol edit: jangan target modal per-row, pakai data-* dan kelas btn-edit -->
+                                <button class="btn btn-sm btn-primary btn-edit"
+                                        type="button"
+                                        data-id="{{ item.id }}"
+                                        data-nama="{{ item.nama_bahan }}"
+                                        data-kategori="{{ item.kategori }}"
+                                        data-satuan="{{ item.satuan }}"
+                                        data-jumlah="{{ item.jumlah }}"
+                                        data-batas="{{ item.batas_minimum }}"
+                                        data-harga="{{ item.harga_terakhir }}">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="9" class="text-center">Belum ada data stok bahan</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL: Tambah Bahan (letakkan di luar tabel) -->
+<div class="modal fade" id="tambahModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title"><i class="fas fa-plus"></i> Tambah Bahan Baru</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <form method="POST" action="{{ url_for('tambah_stok_bahan') }}">
+                <div class="modal-body">
+
+                    <div class="mb-3">
+                        <label class="form-label">Nama Bahan</label>
+                        <input type="text" class="form-control" name="nama_bahan" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Kategori</label>
+                        <select class="form-select" name="kategori" required>
+                            <option value="">Pilih Kategori</option>
+                            <option value="Kain">Kain</option>
+                            <option value="Benang">Benang</option>
+                            <option value="Aksesori">Aksesori</option>
+                            <option value="Kemasan">Kemasan</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Satuan</label>
+                        <select class="form-select" name="satuan" required>
+                            <option value="">Pilih Satuan</option>
+                            <option value="meter">meter</option>
+                            <option value="roll">roll</option>
+                            <option value="buah">buah</option>
+                            <option value="lembar">lembar</option>
+                            <option value="kg">kg</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Jumlah Awal</label>
+                        <input type="number" class="form-control" name="jumlah" min="0" value="0" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Batas Minimum</label>
+                        <input type="number" class="form-control" name="batas_minimum" min="0" value="50" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Harga Terakhir (Rp)</label>
+                        <input type="number" class="form-control" name="harga_terakhir" min="0" value="0" required>
+                    </div>
+
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-success">Simpan</button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL: Edit Bahan (single modal, populate via JS) -->
+<div class="modal fade" id="editModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title">Edit Stok Bahan</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <form method="POST" id="formEdit">
+                <div class="modal-body">
+
+                    <input type="hidden" name="id" id="edit_id">
+
+                    <div class="mb-3">
+                        <label class="form-label">Nama Bahan</label>
+                        <input type="text" class="form-control" id="edit_nama" name="nama_bahan" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Kategori</label>
+                        <select class="form-select" id="edit_kategori" name="kategori" required>
+                            <option value="Kain">Kain</option>
+                            <option value="Benang">Benang</option>
+                            <option value="Aksesori">Aksesori</option>
+                            <option value="Kemasan">Kemasan</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Satuan</label>
+                        <select class="form-select" id="edit_satuan" name="satuan" required>
+                            <option value="meter">meter</option>
+                            <option value="roll">roll</option>
+                            <option value="buah">buah</option>
+                            <option value="lembar">lembar</option>
+                            <option value="kg">kg</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Jumlah</label>
+                        <input type="number" class="form-control" id="edit_jumlah" name="jumlah" required min="0">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Batas Minimum</label>
+                        <input type="number" class="form-control" id="edit_batas" name="batas_minimum" required min="0">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Harga Terakhir (Rp)</label>
+                        <input type="number" class="form-control" id="edit_harga" name="harga_terakhir" required min="0">
+                    </div>
+
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-primary">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Saat DOM ready, pasang event listener ke semua tombol edit
+document.addEventListener('DOMContentLoaded', function() {
+    const editButtons = document.querySelectorAll('.btn-edit');
+    editButtons.forEach(btn => {
+        btn.addEventListener('click', function() {
+            // Ambil data dari data-* attributes
+            const id = this.dataset.id;
+            const nama = this.dataset.nama;
+            const kategori = this.dataset.kategori;
+            const satuan = this.dataset.satuan;
+            const jumlah = this.dataset.jumlah;
+            const batas = this.dataset.batas;
+            const harga = this.dataset.harga;
+
+            // Isi field modal
+            document.getElementById('edit_id').value = id;
+            document.getElementById('edit_nama').value = nama;
+            document.getElementById('edit_kategori').value = kategori;
+            document.getElementById('edit_satuan').value = satuan;
+            document.getElementById('edit_jumlah').value = jumlah;
+            document.getElementById('edit_batas').value = batas;
+            document.getElementById('edit_harga').value = harga;
+
+            // Set action form (sesuaikan endpoint route kamu)
+            // Set action form sesuai route Flask yang benar
+            document.getElementById('formEdit').action = '/stok-bahan/edit/' + id;
+
+            // Tampilkan modal (Bootstrap 5)
+            const editModalEl = document.getElementById('editModal');
+            const editModal = new bootstrap.Modal(editModalEl);
+            editModal.show();
+        });
+    });
+});
+</script>
+{% endblock %}

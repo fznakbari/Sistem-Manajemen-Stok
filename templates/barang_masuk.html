@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+
+{% block title %}Barang Masuk{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h2 class="fw-bold"><i class="fas fa-arrow-down"></i> Barang Masuk</h2>
+            <p class="text-muted">Kelola pencatatan bahan yang masuk dari supplier</p>
+        </div>
+        <div class="col-md-4 text-end">
+            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#tambahModal">
+                <i class="fas fa-plus"></i> Tambah Barang Masuk
+            </button>
+        </div>
+    </div>
+
+    <!-- Tabel Barang Masuk -->
+    <div class="card shadow">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>No</th>
+                            <th>Tanggal</th>
+                            <th>Supplier</th>
+                            <th>Nama Bahan</th>
+                            <th>Jumlah</th>
+                            <th>Harga Satuan</th>
+                            <th>Total</th>
+                            <th>Keterangan</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in barang_masuk %}
+                        <tr>
+                            <td>{{ loop.index }}</td>
+                            <td>{{ item.tanggal.strftime('%d/%m/%Y') }}</td>
+                            <td>{{ item.supplier_nama or '-' }}</td>
+                            <td>
+                                {% for bahan in bahan %}
+                                    {% if bahan.id == item.bahan_id %}
+                                        {{ bahan.nama_bahan }}
+                                    {% endif %}
+                                {% endfor %}
+                            </td>
+                            <td>{{ item.jumlah }}</td>
+                            <td>Rp {{ "{:,.0f}".format(item.harga_satuan) }}</td>
+                            <td>Rp {{ "{:,.0f}".format(item.jumlah * item.harga_satuan) }}</td>
+                            <td>{{ item.keterangan or '-' }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="8" class="text-center">Belum ada data barang masuk</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Tambah Barang Masuk -->
+<div class="modal fade" id="tambahModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-plus"></i> Tambah Barang Masuk</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="{{ url_for('tambah_barang_masuk') }}">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Tanggal</label>
+                        <input type="date" class="form-control" name="tanggal" 
+                               value="{{ now.strftime('%Y-%m-%d') }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Supplier</label>
+                        <select class="form-select" name="supplier_id" required>
+                            <option value="">Pilih Supplier</option>
+                            {% for s in suppliers %}
+                            <option value="{{ s.id }}">{{ s.nama }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Bahan</label>
+                        <select class="form-select" name="bahan_id" required>
+                            <option value="">Pilih Bahan</option>
+                            {% for b in bahan %}
+                            <option value="{{ b.id }}">{{ b.nama_bahan }} ({{ b.satuan }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Jumlah</label>
+                        <input type="number" class="form-control" name="jumlah" required min="1">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Harga Satuan (Rp)</label>
+                        <input type="number" class="form-control" name="harga_satuan" required min="0">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Keterangan</label>
+                        <textarea class="form-control" name="keterangan" rows="3"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-primary">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Set tanggal hari ini
+document.addEventListener('DOMContentLoaded', function() {
+    const today = new Date().toISOString().split('T')[0];
+    document.querySelector('input[name="tanggal"]').value = today;
+});
+</script>
+{% endblock %}

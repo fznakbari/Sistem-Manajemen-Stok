@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+
+{% block title %}Barang Keluar{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h2 class="fw-bold"><i class="fas fa-arrow-up"></i> Barang Keluar</h2>
+            <p class="text-muted">Kelola pencatatan bahan yang keluar untuk produksi</p>
+        </div>
+        <div class="col-md-4 text-end">
+            <button class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#tambahModal">
+                <i class="fas fa-plus"></i> Tambah Barang Keluar
+            </button>
+        </div>
+    </div>
+
+    <!-- Tabel Barang Keluar -->
+    <div class="card shadow">
+        <div class="card-body">
+            <div class="mb-3">
+                <input type="text" id="tableSearch" class="form-control" placeholder="Cari data...">
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>No</th>
+                            <th>Tanggal</th>
+                            <th>Nama Bahan</th>
+                            <th>Jumlah</th>
+                            <th>Keperluan</th>
+                            <th>Keterangan</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in barang_keluar %}
+                        <tr>
+                            <td>{{ loop.index }}</td>
+                            <td>{{ item.tanggal.strftime('%d/%m/%Y') }}</td>
+                            <td>{{ item.nama_bahan }}</td>
+                            <td>{{ item.jumlah }} {{ item.satuan }}</td>
+                            <td><span class="badge bg-info">{{ item.keperluan }}</span></td>
+                            <td>{{ item.keterangan or '-' }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="6" class="text-center">Belum ada data barang keluar</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Tambah Barang Keluar -->
+<div class="modal fade" id="tambahModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-warning text-white">
+                <h5 class="modal-title"><i class="fas fa-plus"></i> Tambah Barang Keluar</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="{{ url_for('tambah_barang_keluar') }}">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Tanggal</label>
+                        <input type="date" class="form-control" name="tanggal" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Bahan</label>
+                        <select class="form-select" name="bahan_id" id="bahanSelect" required>
+                            <option value="">Pilih Bahan</option>
+                            {% for b in bahan %}
+                            <option value="{{ b.id }}" data-stok="{{ b.jumlah }}">
+                                {{ b.nama_bahan }} (Stok: {{ b.jumlah }} {{ b.satuan }})
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Jumlah</label>
+                        <input type="number" class="form-control" name="jumlah" id="jumlahInput" required min="1">
+                        <div id="stokWarning" class="alert alert-warning mt-2" style="display: none;">
+                            <i class="fas fa-exclamation-triangle"></i> <span id="warningText"></span>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Keperluan</label>
+                        <select class="form-select" name="keperluan" required>
+                            <option value="">Pilih Keperluan</option>
+                            <option value="Produksi">Produksi</option>
+                            <option value="Sample">Sample</option>
+                            <option value="Retur">Retur</option>
+                            <option value="Lainnya">Lainnya</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Keterangan</label>
+                        <textarea class="form-control" name="keterangan" rows="3"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-warning" id="submitBtn">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const today = new Date().toISOString().split('T')[0];
+    document.querySelector('input[name="tanggal"]').value = today;
+
+    const bahanSelect = document.getElementById('bahanSelect');
+    const jumlahInput = document.getElementById('jumlahInput');
+    const stokWarning = document.getElementById('stokWarning');
+    const warningText = document.getElementById('warningText');
+    const submitBtn = document.getElementById('submitBtn');
+
+    function checkStock() {
+        const selectedOption = bahanSelect.options[bahanSelect.selectedIndex];
+        const stok = parseInt(selectedOption.dataset.stok) || 0;
+        const jumlah = parseInt(jumlahInput.value) || 0;
+
+        if (jumlah > stok) {
+            stokWarning.style.display = 'block';
+            warningText.textContent = `Stok tidak mencukupi! Stok tersedia: ${stok}`;
+            submitBtn.disabled = true;
+        } else {
+            stokWarning.style.display = 'none';
+            submitBtn.disabled = false;
+        }
+    }
+
+    bahanSelect.addEventListener('change', checkStock);
+    jumlahInput.addEventListener('input', checkStock);
+});
+</script>
+{% endblock %}
